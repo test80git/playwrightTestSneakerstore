@@ -1,11 +1,12 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '4.0.6'
-    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.springframework.boot' version "$springBootVersion"
+    id 'io.spring.dependency-management' version "$springDependencyManagementVersion"
+    id 'io.qameta.allure' version "$allurePlugin"
 }
 
 group = 'ru.kuz'
-version = '0.0.1-SNAPSHOT'
+version = '0.0.1'
 description = 'PlaywrightTestSneakerstore'
 
 java {
@@ -20,9 +21,16 @@ repositories {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
+    implementation 'com.microsoft.playwright:playwright:1.48.0'
+    implementation 'org.aeonbits.owner:owner:1.0.12' // для конфигов
+
+    implementation "io.qameta.allure:allure-junit5:$allureJunit5Version"
+
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    // Allure
+    testImplementation "io.qameta.allure:allure-junit5:$allureJunit5Version"
+
     testCompileOnly 'org.projectlombok:lombok'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testAnnotationProcessor 'org.projectlombok:lombok'
@@ -30,4 +38,21 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    systemProperty("allure.results.directory", file("build/allure-results"))
+}
+
+allure {
+    version = "$allureJunit5Version"
+    autoconfigure = true
+    aspectjweaver = true
+
+    useJUnit5 {
+        version = "$allureJunit5Version"
+    }
+}
+
+compileJava.options.encoding = 'UTF-8'
+
+tasks.withType(JavaCompile){
+    options.encoding = 'UTF-8'
 }
